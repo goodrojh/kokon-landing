@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>КОКОН — модельные чехлы-тенты на автомобиль по 3D-скану кузова</title>
+<meta name="description" content="Модельный чехол-тент, скроенный по 3D-скану именно вашего кузова. Не парусит, не преет, не царапает лак. Град, УФ, реагенты — снаружи." />
+<meta name="theme-color" content="#08090B" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23E4762E'/%3E%3Cpath d='M6 21c4-9 16-9 20 0' stroke='%230b0c0e' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;500;700;900&family=Manrope:wght@300;400;500;600;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ============ КУРСОР-ЛЮВЕРС + СТРОЧКА ============ -->
+<canvas class="stitch-canvas" aria-hidden="true"></canvas>
+<div class="cursor-dot" aria-hidden="true"></div>
+<div class="cursor-ring" aria-hidden="true">
+  <svg viewBox="0 0 64 64"><circle class="cr-track" cx="32" cy="32" r="27"/><circle class="cr-dash" cx="32" cy="32" r="27"/></svg>
+  <span class="cursor-label"></span>
+</div>
+
+<main class="site-shell">
+
+<!-- ============ КИНОСЦЕНА ============ -->
+<section class="cinema" id="cinema" aria-label="Кинематографическая сцена КОКОН">
+  <div class="stage">
+    <div class="world">
+
+      <img class="scene-img bg-img" src="assets/img/bg.webp" alt="" />
+      <div class="scan-wrap"><img class="scene-img scan-img" src="assets/img/scan.webp" alt="" /></div>
+
+      <header class="site-header" aria-label="Основная навигация">
+        <a class="site-logo" href="#cinema" data-cursor="Наверх">
+          <svg class="logo-mark" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 19C7 4 33 4 38 19" /><path d="M2 19h36" stroke-dasharray="4 4" /></svg>
+          <span>КОКОН</span>
+        </a>
+        <nav class="site-nav" aria-label="Главное меню">
+          <a href="#problem">Проблема</a>
+          <a href="#layers">Конструкция</a>
+          <a href="#craft">Крой</a>
+          <a href="#configurator">Подбор</a>
+        </nav>
+        <a class="header-phone" href="tel:+78001234567" data-cursor="Позвонить">
+          <span class="hp-dot" aria-hidden="true"></span>8 800 123-45-67
+        </a>
+      </header>
+
+      <section class="threat-slider" aria-label="Что мы держим снаружи">
+        <div class="threat-track">
+          <article class="threat-card" tabindex="0" role="button" aria-label="Карточка Град">
+            <span class="tc-kicker">Май — сентябрь</span>
+            <span class="tc-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M4 6l16 12M20 6L4 18"/></svg></span>
+            <h3>Град</h3>
+            <p>Лёд до 3 см гасится амортизирующим слоем — до кузова удар не доходит.</p>
+          </article>
+          <article class="threat-card" tabindex="0" role="button" aria-label="Карточка Ультрафиолет">
+            <span class="tc-kicker">Круглый год</span>
+            <span class="tc-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span>
+            <h3>Ультрафиолет</h3>
+            <p>UV-блок держит лак и пластик от выгорания и сетки микротрещин.</p>
+          </article>
+          <article class="threat-card" tabindex="0" role="button" aria-label="Карточка Птицы и смола">
+            <span class="tc-kicker">Весна и осень</span>
+            <span class="tc-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z"/></svg></span>
+            <h3>Птицы и смола</h3>
+            <p>Кислота помёта прожигает лак за 48 часов. Под тентом её просто нет.</p>
+          </article>
+          <article class="threat-card" tabindex="0" role="button" aria-label="Карточка Реагенты и наледь">
+            <span class="tc-kicker">Ноябрь — март</span>
+            <span class="tc-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M3 7l18 10M21 7L3 17"/><path d="M9 4l3 3 3-3M9 20l3-3 3 3"/></svg></span>
+            <h3>Реагенты и наледь</h3>
+            <p>Соль не касается металла, а лёд утром снимается вместе с тентом.</p>
+          </article>
+          <article class="threat-card" tabindex="0" role="button" aria-label="Карточка Пыль и ветки">
+            <span class="tc-kicker">Каждый день</span>
+            <span class="tc-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8h13a3 3 0 1 0-3-3M3 14h16a3 3 0 1 1-3 3M3 11h9"/></svg></span>
+            <h3>Пыль и ветки</h3>
+            <p>Микрофлис изнутри снимает пыль, а не втирает её в лакокрасочное покрытие.</p>
+          </article>
+        </div>
+      </section>
+
+      <div class="threat-controls" aria-label="Управление слайдером">
+        <button class="threat-nav threat-prev" aria-label="Предыдущая угроза" data-cursor="Назад">←</button>
+        <button class="threat-nav threat-next" aria-label="Следующая угроза" data-cursor="Вперёд">→</button>
+      </div>
+
+      <h1 class="hero-title" aria-label="КОКОН">
+        <span class="ht-char">К</span><span class="ht-char">О</span><span class="ht-char">К</span><span class="ht-char">О</span><span class="ht-char">Н</span>
+      </h1>
+
+      <img class="scene-img car-img" src="assets/img/car.webp" alt="Автомобиль в модельном чехле-тенте КОКОН" />
+      <img class="scene-img frame2-img" src="assets/img/drops.webp" alt="" />
+
+      <div class="curtain curtain-left" aria-hidden="true"></div>
+      <div class="curtain curtain-right" aria-hidden="true"></div>
+      <div class="curtain-seam" aria-hidden="true"></div>
+
+      <div class="shade" aria-hidden="true"></div>
+      <div class="grain" aria-hidden="true"></div>
+
+      <section class="intro-copy" aria-label="О продукте">
+        <p>Модельный чехол-тент, скроенный по 3D-скану <em>именно вашего</em> кузова.<br/>Не парусит. Не преет. Не царапает.</p>
+        <div class="hero-tags" aria-label="Ключевые параметры">
+          <span>Град до 3 см</span><span>Мембрана 5 000 мм</span><span>−45…+90 °C</span>
+        </div>
+      </section>
+
+      <section class="story-panel story-panel-a" aria-label="Проблема универсальных тентов">
+        <h2>Универсальный тент — это компромисс.</h2>
+        <p>Размер «M» не знает, где у вас зеркала. Он парусит на ветру, трёт лак по кромкам и копит под собой конденсат, который через сезон становится ржавчиной.</p>
+        <dl class="facts">
+          <div><dt>6 500 ₽</dt><dd>средний ремонт лака после «дешёвого» тента</dd></div>
+          <div><dt>87 %</dt><dd>снимают универсальный тент уже в первую зиму</dd></div>
+        </dl>
+      </section>
+
+      <section class="story-panel story-panel-b" aria-label="Наше решение">
+        <h2>Мы кроим по скану кузова.</h2>
+        <p>21 000 точек обмера, карманы под зеркала и антенну, посадка в ноль. Тент садится один раз — и держится там, где вы его оставили.</p>
+        <a class="btn btn-stitch" href="#configurator" data-cursor="Подобрать">
+          <span class="bs-label">Подобрать на свой авто</span>
+          <svg class="bs-frame" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><rect x="1" y="1" width="298" height="58" rx="29"/></svg>
+        </a>
+      </section>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ МАНИФЕСТ ============ -->
+<section class="section manifesto" id="problem" aria-label="Наше УТП">
+  <div class="wrap">
+    <p class="eyebrow"><span class="eb-line" aria-hidden="true"></span>Что такое КОКОН</p>
+    <h2 class="h-display reveal">Гараж, который<br/>надевается за 40 секунд.</h2>
+    <p class="lead reveal">Мы не продаём «тент размера L». Мы шьём один конкретный чехол под один конкретный кузов — с вашей комплектацией, вашими зеркалами и вашим спойлером.</p>
+    <div class="usp-grid">
+      <article class="usp reveal" data-cursor="Крой">
+        <span class="usp-num">01</span>
+        <h3>Крой по 3D-скану</h3>
+        <p>21 000 точек обмера вашего кузова вместо универсального S / M / L. Зазор по кромке — ноль.</p>
+      </article>
+      <article class="usp reveal" data-cursor="Слои">
+        <span class="usp-num">02</span>
+        <h3>Четыре слоя</h3>
+        <p>Рипстоп → мембрана → амортизатор → микрофлис. Каждый слой отвечает за свою угрозу.</p>
+      </article>
+      <article class="usp reveal" data-cursor="Дышит">
+        <span class="usp-num">03</span>
+        <h3>Дышит наружу</h3>
+        <p>5 000 мм водяного столба снаружи и 4 000 г/м² пара наружу изнутри. Конденсат не остаётся на металле.</p>
+      </article>
+      <article class="usp reveal" data-cursor="Держит">
+        <span class="usp-num">04</span>
+        <h3>Не сорвёт ветром</h3>
+        <p>Шесть строп, резинка по всему периметру и тросовый замок под порогом. Проверено на 25 м/с.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ БЕГУЩАЯ СТРОЧКА ============ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>ГРАД</span><i></i><span>УФ</span><i></i><span>РЕАГЕНТЫ</span><i></i><span>ПТИЦЫ</span><i></i><span>СМОЛА</span><i></i><span>НАЛЕДЬ</span><i></i><span>ПЫЛЬ</span><i></i><span>ВЕТКИ</span><i></i>
+    <span>ГРАД</span><i></i><span>УФ</span><i></i><span>РЕАГЕНТЫ</span><i></i><span>ПТИЦЫ</span><i></i><span>СМОЛА</span><i></i><span>НАЛЕДЬ</span><i></i><span>ПЫЛЬ</span><i></i><span>ВЕТКИ</span><i></i>
+  </div>
+</div>
+
+<!-- ============ 4 СЛОЯ ============ -->
+<section class="section layers-section" id="layers" aria-label="Конструкция тента">
+  <div class="wrap">
+    <p class="eyebrow"><span class="eb-line" aria-hidden="true"></span>Конструкция</p>
+    <h2 class="h-display reveal">Четыре слоя.<br/>Одна задача.</h2>
+
+    <div class="layers-lab">
+      <div class="layers-stack" role="tablist" aria-label="Слои материала">
+        <button class="layer-plate is-active" role="tab" aria-selected="true" data-layer="0" data-cursor="Рипстоп" style="--i:0">
+          <img src="assets/img/m1.webp" alt="Внешний слой: рипстоп" loading="lazy" />
+          <span class="lp-tag">01 · Рипстоп 600D</span>
+        </button>
+        <button class="layer-plate" role="tab" aria-selected="false" data-layer="1" data-cursor="Мембрана" style="--i:1">
+          <img src="assets/img/m2.webp" alt="Мембрана" loading="lazy" />
+          <span class="lp-tag">02 · Мембрана</span>
+        </button>
+        <button class="layer-plate" role="tab" aria-selected="false" data-layer="2" data-cursor="Амортизатор" style="--i:2">
+          <img src="assets/img/m3.webp" alt="Амортизирующий слой" loading="lazy" />
+          <span class="lp-tag">03 · Амортизатор</span>
+        </button>
+        <button class="layer-plate" role="tab" aria-selected="false" data-layer="3" data-cursor="Микрофлис" style="--i:3">
+          <img src="assets/img/m4.webp" alt="Микрофлис" loading="lazy" />
+          <span class="lp-tag">04 · Микрофлис</span>
+        </button>
+      </div>
+
+      <div class="layers-info">
+        <div class="li-panel is-active" data-layer="0">
+          <span class="li-index">01</span>
+          <h3>Рипстоп 600D с PU-пропиткой</h3>
+          <p>Внешняя броня. Ячеистое плетение не даёт порезу пойти дальше нити, а пропитка сбрасывает воду каплями — тент не набирает вес.</p>
+          <ul class="li-specs"><li><b>5 000 мм</b>водяной столб</li><li><b>600D</b>плотность нити</li><li><b>UV 98 %</b>отсечка</li></ul>
+        </div>
+        <div class="li-panel" data-layer="1">
+          <span class="li-index">02</span>
+          <h3>Микропористая мембрана</h3>
+          <p>Пора в 20 000 раз меньше капли и в 700 раз больше молекулы пара. Вода снаружи не проходит, испарения из-под тента уходят наружу.</p>
+          <ul class="li-specs"><li><b>4 000 г</b>пара / м² в сутки</li><li><b>0,2 мкм</b>размер поры</li><li><b>0 %</b>конденсата на металле</li></ul>
+        </div>
+        <div class="li-panel" data-layer="2">
+          <span class="li-index">03</span>
+          <h3>Амортизирующий слой</h3>
+          <p>Закрытоячеистый пенослой гасит удар градины и упавшей ветки. Энергия расходится по площади вместо того, чтобы стать вмятиной.</p>
+          <ul class="li-specs"><li><b>3 см</b>градина без следа</li><li><b>4 мм</b>толщина</li><li><b>−45 °C</b>не дубеет</li></ul>
+        </div>
+        <div class="li-panel" data-layer="3">
+          <span class="li-index">04</span>
+          <h3>Микрофлис внутрь</h3>
+          <p>Единственный слой, который касается лака. Ворс собирает пыль в себя и не работает наждачкой при ветре — даже на грязном кузове.</p>
+          <ul class="li-specs"><li><b>180 г/м²</b>плотность ворса</li><li><b>0</b>рисок на лаке</li><li><b>60 °C</b>машинная стирка</li></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ КРОЙ ============ -->
+<section class="section craft" id="craft" aria-label="Как мы кроим">
+  <img class="craft-bg" src="assets/img/scan.webp" alt="" loading="lazy" />
+  <div class="wrap">
+    <p class="eyebrow"><span class="eb-line" aria-hidden="true"></span>Технология</p>
+    <h2 class="h-display reveal">От кузова<br/>до строчки.</h2>
+    <ol class="steps">
+      <li class="step reveal" data-cursor="01">
+        <span class="step-n">01</span>
+        <h3>Скан</h3>
+        <p>Снимаем геометрию кузова по 21 000 точек: зеркала, антенна, спойлер, рейлинги, накладки арок.</p>
+      </li>
+      <li class="step reveal" data-cursor="02">
+        <span class="step-n">02</span>
+        <h3>Раскрой</h3>
+        <p>Плоттер режет лекало под вашу комплектацию. Не «седан C-класса», а ваша машина с вашим обвесом.</p>
+      </li>
+      <li class="step reveal" data-cursor="03">
+        <span class="step-n">03</span>
+        <h3>Пошив</h3>
+        <p>Двойной шов, проклейка швов лентой, люверсы под трос. Каждый тент проходит стенд обдува 25 м/с.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ ВИДЕО ============ -->
+<section class="section video-section" aria-label="Как это выглядит">
+  <div class="video-holder">
+    <video class="hero-video" src="assets/video/reveal.mp4" poster="assets/img/video-poster.webp" muted loop playsinline preload="none"></video>
+    <div class="video-overlay">
+      <h2 class="h-display">40 секунд —<br/>и машина в коконе.</h2>
+      <button class="btn btn-stitch video-toggle" data-cursor="Смотреть">
+        <span class="bs-label">Смотреть</span>
+        <svg class="bs-frame" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><rect x="1" y="1" width="298" height="58" rx="29"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ЦИФРЫ ============ -->
+<section class="section numbers" aria-label="Цифры">
+  <div class="wrap num-grid">
+    <div class="num reveal"><b data-count="3">0</b><span>года гарантии на швы и посадку</span></div>
+    <div class="num reveal"><b data-count="21000">0</b><span>точек в скане одного кузова</span></div>
+    <div class="num reveal"><b data-count="1400">0</b><span>моделей уже в базе лекал</span></div>
+    <div class="num reveal"><b data-count="25">0</b><span>м/с — стенд обдува перед отгрузкой</span></div>
+  </div>
+</section>
+
+<!-- ============ КОНФИГУРАТОР ============ -->
+<section class="section configurator" id="configurator" aria-label="Подбор тента">
+  <div class="wrap">
+    <p class="eyebrow"><span class="eb-line" aria-hidden="true"></span>Подбор</p>
+    <h2 class="h-display reveal">Соберите свой кокон.</h2>
+
+    <div class="cfg">
+      <div class="cfg-controls">
+        <fieldset class="cfg-group">
+          <legend>Тип кузова</legend>
+          <div class="cfg-opts" data-group="body">
+            <button class="cfg-opt is-on" data-val="sedan" data-mult="1" data-cursor="Седан">
+              <svg viewBox="0 0 64 26" aria-hidden="true"><path d="M4 20h56M8 20c-3 0-5-2-5-5s3-5 7-6l8-5c2-1 4-2 7-2h12c3 0 5 1 7 3l6 4c5 1 9 3 9 6s-2 5-5 5"/><circle cx="18" cy="20" r="4"/><circle cx="46" cy="20" r="4"/></svg>
+              <span>Седан</span>
+            </button>
+            <button class="cfg-opt" data-val="wagon" data-mult="1.1" data-cursor="Универсал">
+              <svg viewBox="0 0 64 26" aria-hidden="true"><path d="M4 20h56M8 20c-3 0-5-2-5-5s3-5 7-6l8-5c2-1 4-2 7-2h18c3 0 5 1 5 4v9"/><path d="M58 20c3 0 3-3 3-6s-2-5-6-5"/><circle cx="18" cy="20" r="4"/><circle cx="48" cy="20" r="4"/></svg>
+              <span>Универсал</span>
+            </button>
+            <button class="cfg-opt" data-val="suv" data-mult="1.18" data-cursor="Кроссовер">
+              <svg viewBox="0 0 64 26" aria-hidden="true"><path d="M3 19h58M7 19c-3 0-4-2-4-6s3-6 8-7l7-4c2-1 4-1 6-1h16c3 0 5 1 6 3l4 4c6 1 9 3 9 6s-1 5-4 5"/><circle cx="18" cy="19" r="5"/><circle cx="47" cy="19" r="5"/></svg>
+              <span>Кроссовер</span>
+            </button>
+            <button class="cfg-opt" data-val="van" data-mult="1.34" data-cursor="Минивэн">
+              <svg viewBox="0 0 64 26" aria-hidden="true"><path d="M3 20h58M6 20c-3 0-3-3-3-8s2-7 7-8l6-3h26c4 0 6 2 6 6v13"/><path d="M58 20c3 0 3-4 3-8s-3-5-6-5"/><circle cx="17" cy="20" r="4"/><circle cx="47" cy="20" r="4"/></svg>
+              <span>Минивэн</span>
+            </button>
+          </div>
+        </fieldset>
+
+        <fieldset class="cfg-group">
+          <legend>Условия хранения</legend>
+          <div class="cfg-opts cfg-opts-wide" data-group="grade">
+            <button class="cfg-opt cfg-opt-row" data-val="city" data-base="9900" data-days="4" data-cursor="Город">
+              <b>Город</b><span>Паркинг и двор. Пыль, пыльца, лёгкий дождь.</span>
+            </button>
+            <button class="cfg-opt cfg-opt-row is-on" data-val="street" data-base="14900" data-days="6" data-cursor="Улица">
+              <b>Улица</b><span>Всесезон. Дождь, солнце, птицы, ветер до 25 м/с.</span>
+            </button>
+            <button class="cfg-opt cfg-opt-row" data-val="max" data-base="21900" data-days="9" data-cursor="Максимум">
+              <b>Зима + град</b><span>Реагенты, наледь, град до 3 см, −45 °C.</span>
+            </button>
+          </div>
+        </fieldset>
+
+        <fieldset class="cfg-group">
+          <legend>Дополнительно</legend>
+          <div class="cfg-opts cfg-opts-wide" data-group="extras" data-multi="1">
+            <button class="cfg-opt cfg-opt-row" data-val="lock" data-add="1900" data-cursor="Замок"><b>Тросовый замок</b><span>Тент не снимут вместе с зеркалами.</span></button>
+            <button class="cfg-opt cfg-opt-row" data-val="print" data-add="2400" data-cursor="Печать"><b>Именная строчка</b><span>Госномер или имя контрастной нитью.</span></button>
+            <button class="cfg-opt cfg-opt-row" data-val="bag" data-add="1200" data-cursor="Кофр"><b>Кофр в багажник</b><span>Жёсткий кейс, тент не пачкает багажник.</span></button>
+          </div>
+        </fieldset>
+      </div>
+
+      <aside class="cfg-result" aria-live="polite">
+        <div class="cr-top">
+          <span class="cr-label">Ваша конфигурация</span>
+          <p class="cr-summary"><span data-out="body">Седан</span> · <span data-out="grade">Улица</span></p>
+        </div>
+        <div class="cr-price">
+          <b><span data-out="price">14 900</span> <em>₽</em></b>
+          <span class="cr-note">под ключ, с доставкой по РФ</span>
+        </div>
+        <dl class="cr-facts">
+          <div><dt>Срок</dt><dd><span data-out="days">6</span> дней</dd></div>
+          <div><dt>Гарантия</dt><dd>3 года</dd></div>
+          <div><dt>Примерка</dt><dd>до оплаты</dd></div>
+        </dl>
+        <a class="btn btn-zip" href="#order" data-cursor="Оформить">
+          <span class="bz-teeth" aria-hidden="true"></span>
+          <span class="bz-label">Зафиксировать цену</span>
+          <span class="bz-slider" aria-hidden="true"></span>
+        </a>
+        <p class="cr-fine">Цена фиксируется на 7 дней. Не подойдёт по кузову — перешьём или вернём деньги.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="section faq" aria-label="Вопросы и ответы">
+  <div class="wrap">
+    <p class="eyebrow"><span class="eb-line" aria-hidden="true"></span>Вопросы</p>
+    <h2 class="h-display reveal">Что обычно спрашивают.</h2>
+    <div class="faq-list">
+      <details class="faq-item"><summary data-cursor="Открыть">А лак не протрётся под тентом?<span class="fi-x" aria-hidden="true"></span></summary><div class="fi-body"><p>Протирает не тент, а движение. Универсальный чехол болтается и работает наждачкой. Модельный сидит по кузову и не двигается, а внутренний микрофлис забирает пыль в ворс. На чистый кузов — риска ноль.</p></div></details>
+      <details class="faq-item"><summary data-cursor="Открыть">Под ним не будет конденсата и ржавчины?<span class="fi-x" aria-hidden="true"></span></summary><div class="fi-body"><p>Именно поэтому второй слой — мембрана, а не плёнка. Пар от нагретого кузова уходит наружу (4 000 г/м² в сутки), вода снаружи не проходит. Под клеёнчатым тентом за 500 ₽ будет ржавчина, под мембраной — нет.</p></div></details>
+      <details class="faq-item"><summary data-cursor="Открыть">Сколько ждать, если моей модели нет в базе?<span class="fi-x" aria-hidden="true"></span></summary><div class="fi-body"><p>В базе 1 400 лекал — большинство машин отшиваются за 4–9 дней. Если модели нет, приезжает сканировщик (Москва и область — бесплатно, регионы — по видеопротоколу), плюс 3 дня к сроку.</p></div></details>
+      <details class="faq-item"><summary data-cursor="Открыть">Зимой он не задубеет?<span class="fi-x" aria-hidden="true"></span></summary><div class="fi-body"><p>Рабочий диапазон −45…+90 °C. Материал остаётся эластичным, снимается и складывается на морозе. Наледь уходит вместе с тентом — скребок по стеклу больше не нужен.</p></div></details>
+      <details class="faq-item"><summary data-cursor="Открыть">Что если не сядет?<span class="fi-x" aria-hidden="true"></span></summary><div class="fi-body"><p>Примерка до оплаты: курьер ждёт, пока вы наденете тент. Не село — перешиваем за наш счёт или забираем и возвращаем деньги, включая доставку в обе стороны.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ЗАЯВКА ============ -->
+<section class="section order" id="order" aria-label="Оставить заявку">
+  <div class="wrap order-wrap">
+    <div class="order-copy">
+      <p class="eyebrow"><span class="eb-line" aria-hidden="true"></span>Заявка</p>
+      <h2 class="h-display reveal">Пришлите модель —<br/>вернёмся с ценой<br/>за 15 минут.</h2>
+      <p class="lead">Скажем честно, есть ли ваше лекало в базе, сколько ждать и во что обойдётся. Без «уточним у менеджера».</p>
+    </div>
+    <form class="order-form" novalidate>
+      <label class="fld"><input type="text" name="car" required placeholder=" " autocomplete="off" /><span>Марка, модель и год</span><i></i></label>
+      <label class="fld"><input type="tel" name="phone" required placeholder=" " autocomplete="tel" /><span>Телефон</span><i></i></label>
+      <label class="fld"><input type="text" name="city" placeholder=" " autocomplete="address-level2" /><span>Город</span><i></i></label>
+      <button class="btn btn-zip btn-zip-wide" type="submit" data-cursor="Отправить">
+        <span class="bz-teeth" aria-hidden="true"></span>
+        <span class="bz-label">Отправить заявку</span>
+        <span class="bz-slider" aria-hidden="true"></span>
+      </button>
+      <p class="form-note">Нажимая кнопку, вы соглашаетесь на обработку персональных данных.</p>
+      <p class="form-done" hidden>Заявка ушла в раскройный цех. Перезвоним в течение 15 минут.</p>
+    </form>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="site-logo" href="#cinema" data-cursor="Наверх">
+        <svg class="logo-mark" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 19C7 4 33 4 38 19" /><path d="M2 19h36" stroke-dasharray="4 4" /></svg>
+        <span>КОКОН</span>
+      </a>
+      <p class="f-tag">Гараж, который надевается.</p>
+    </div>
+    <div><h4>Контакты</h4><p><a href="tel:+78001234567" data-cursor="Позвонить">8 800 123-45-67</a><br/><a href="mailto:hi@kokon.ru" data-cursor="Написать">hi@kokon.ru</a><br/>Москва, Электрозаводская 21</p></div>
+    <div><h4>Разделы</h4><p><a href="#problem">Проблема</a><br/><a href="#layers">Конструкция</a><br/><a href="#craft">Крой</a><br/><a href="#configurator">Подбор</a></p></div>
+    <div><h4>Гарантия</h4><p>3 года на швы и посадку.<br/>Примерка до оплаты.<br/>Возврат в течение 14 дней.</p></div>
+  </div>
+  <p class="f-fine">Демонстрационный концепт лендинга. Бренд, цены и характеристики вымышлены. Визуал сгенерирован в Higgsfield (Nano Banana Pro, Kling 3.0).</p>
+</footer>
+
+</main>
+<script src="script.js" defer></script>
+</body>
+</html>
