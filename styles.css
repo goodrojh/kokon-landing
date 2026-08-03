@@ -3,21 +3,10 @@
    ========================================================= */
 
 :root{
-  /* --- реактивные переменные сцены (пишет script.js) --- */
-  --mx:0; --my:0;
-  --bg-scale:1.12; --bg-x:0px; --bg-y:0px;
-  --blur-px:0px; --bg-bright:1;
-  --shade-a1:0; --shade-a2:0; --shade-a3:0; --shade-z:0;
-  --title-y:0px; --title-scale:1; --title-op:1;
-  --car-x:-50%; --car-y:0px; --car-bottom:20vh; --car-grow:1; --car-scale:1;
-  --cur-left-x:0vw; --cur-right-x:0vw; --cur-y:0px; --cur-scale:1; --cur-op:1;
-  --f2-op:0; --f2-x:-50%; --f2-y:-50%; --f2-scale:1.06;
-  --scan-op:0; --scan-scale:1.1; --scan-y:0px;
-  --intro-y:0px; --intro-op:1;
-  --pa-op:0; --pa-y:calc(-50% + 58px);
-  --pb-op:0; --pb-y:calc(-50% + 58px);
-  --th-vis:hidden; --th-x:420vw; --th-y:0px; --th-shift:0px;
-  --th-top:clamp(112px,19vh,220px); --th-ctrl-op:0;
+  /* Покадровые значения сцены script.js пишет прямо в style элементов —
+     через :root они инвалидировали бы стили всего документа. Здесь только
+     стартовое состояние до первого кадра. */
+  --th-top:clamp(112px,19vh,220px);
 
   /* --- палитра --- */
   --ink:#08090B;
@@ -48,7 +37,7 @@ fieldset{margin:0;padding:0;border:0}
 .wrap{width:min(1320px,calc(100vw - 48px));margin:0 auto}
 
 /* ===================== КУРСОР ===================== */
-.stitch-canvas{position:fixed;inset:0;z-index:998;pointer-events:none;mix-blend-mode:screen}
+.stitch-canvas{position:fixed;inset:0;z-index:998;pointer-events:none}
 .cursor-ring,.cursor-dot{position:fixed;top:0;left:0;z-index:999;pointer-events:none;opacity:0;
   transform:translate3d(-100px,-100px,0)}
 .cursor-ring{width:64px;height:64px;margin:-32px 0 0 -32px;transition:opacity .3s}
@@ -76,17 +65,17 @@ body.cursor-hot .cursor-label{opacity:1;transform:translateX(-50%) translateY(0)
 .stage{position:sticky;top:0;height:100vh;min-height:520px;overflow:hidden;isolation:isolate;background:#05070A}
 .world{position:absolute;inset:0;overflow:hidden;background:#05070A}
 .scene-img{position:absolute;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none;
-  will-change:transform,opacity,filter}
+  will-change:transform,opacity}
 
+/* Фон и его заранее размытая копия: кроссфейд по opacity вместо
+   покадрового filter:blur() — размытие считается один раз при экспорте. */
 .bg-img{inset:0;width:100%;height:100%;object-fit:cover;z-index:0;
-  transform:translate3d(var(--bg-x),var(--bg-y),0) scale(var(--bg-scale));
-  filter:blur(var(--blur-px)) brightness(var(--bg-bright))}
+  transform:scale(1.12)}
+.bg-blur{z-index:0;opacity:0}
 
-.scan-wrap{position:absolute;inset:0;z-index:1;pointer-events:none;
-  opacity:var(--scan-op);mix-blend-mode:screen}
+.scan-wrap{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0}
 .scan-img{left:50%;top:50%;width:min(120vw,2000px);height:auto;
-  transform:translate3d(-50%,calc(-50% + var(--scan-y)),0) scale(var(--scan-scale));
-  filter:saturate(1.3) contrast(1.1)}
+  transform:translate3d(-50%,-50%,0) scale(1.02)}
 
 .grain{position:absolute;inset:0;z-index:8;pointer-events:none;opacity:.055;
   background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -115,11 +104,10 @@ body.cursor-hot .cursor-label{opacity:1;transform:translateX(-50%) translateY(0)
 
 /* --- заголовок --- */
 .hero-title{position:absolute;left:50%;top:clamp(108px,17vh,190px);z-index:3;
-  width:min(96vw,1720px);
+  width:min(96vw,1720px);transform:translate3d(-50%,0,0);
   font-family:Unbounded,sans-serif;font-size:clamp(2.9rem,13.2vw,15rem);font-weight:900;
   line-height:.82;letter-spacing:-.02em;text-align:center;color:var(--paper);
-  transform:translate3d(-50%,var(--title-y),0) scale(var(--title-scale));
-  opacity:var(--title-op);will-change:transform,opacity}
+  will-change:transform,opacity}
 .ht-char{display:inline-block;transform:translateY(110%);opacity:0}
 body.is-open .ht-char{animation:htIn .95s cubic-bezier(.16,1,.3,1) forwards}
 .ht-char:nth-child(1){animation-delay:.05s}.ht-char:nth-child(2){animation-delay:.12s}
@@ -127,59 +115,62 @@ body.is-open .ht-char{animation:htIn .95s cubic-bezier(.16,1,.3,1) forwards}
 .ht-char:nth-child(5){animation-delay:.33s}
 @keyframes htIn{to{transform:translateY(0);opacity:1}}
 
-/* --- герой-автомобиль --- */
-.car-img{left:50%;bottom:var(--car-bottom);z-index:4;
-  width:auto;max-width:none;height:calc(var(--car-grow) * min(44vh,62vw));
-  transform:translate3d(var(--car-x),var(--car-y),0) scale(var(--car-scale));
-  transform-origin:50% 55%;
-  filter:drop-shadow(0 60px 80px rgba(0,0,0,.75))}
+/* --- герой-автомобиль ---
+   Размер и позиция статичны: рост идёт через scale() в transform,
+   иначе смена height/bottom пересчитывала бы layout каждый кадр.
+   Тень — отдельный градиентный слой, а не filter:drop-shadow(). */
+.car-holder{position:absolute;left:50%;bottom:20vh;z-index:4;
+  height:min(44vh,62vw);transform-origin:50% 78%;pointer-events:none;
+  transform:translate3d(-50%,0,0);will-change:transform}
+.car-img{display:block;width:auto;max-width:none;height:100%;
+  user-select:none;-webkit-user-drag:none}
+.car-glow{position:absolute;left:50%;bottom:-7%;z-index:-1;
+  width:124%;height:30%;transform:translateX(-50%);pointer-events:none;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.8),rgba(0,0,0,0) 70%)}
 
 /* --- макро-кадр капель --- */
 .frame2-img{left:50%;top:50%;z-index:5;width:min(126vw,2200px);height:auto;
-  opacity:var(--f2-op);filter:none !important;
-  transform:translate3d(var(--f2-x),var(--f2-y),0) scale(var(--f2-scale));
+  opacity:0;transform:translate3d(-50%,-50%,0) scale(1.06);
   transform-origin:50% 48%}
 
 /* --- шторы из тентовой ткани --- */
+/* Градация ткани запечена в сам webp; scaleX убран — масштабирование
+   background-image заставляло бы браузер перерисовывать текстуру. */
 .curtain{position:absolute;top:-2vh;height:104vh;width:52vw;z-index:12;pointer-events:none;
   background-image:url("assets/img/fabric.webp");background-size:200% 130%;background-repeat:no-repeat;
-  opacity:var(--cur-op);will-change:transform;
-  filter:brightness(.82) contrast(1.05)}
-.curtain-left{left:0;background-position:left center;
-  transform:translate3d(calc(-1 * var(--cur-left-x)),var(--cur-y),0) scaleX(var(--cur-scale));
-  transform-origin:0% 50%;
+  will-change:transform}
+.curtain-left{left:0;background-position:left center;transform-origin:0% 50%;
   -webkit-mask-image:linear-gradient(90deg,#000 0 88%,transparent 100%);
   mask-image:linear-gradient(90deg,#000 0 88%,transparent 100%)}
-.curtain-right{right:0;background-position:right center;
-  transform:translate3d(var(--cur-right-x),var(--cur-y),0) scaleX(var(--cur-scale));
-  transform-origin:100% 50%;
+.curtain-right{right:0;background-position:right center;transform-origin:100% 50%;
   -webkit-mask-image:linear-gradient(270deg,#000 0 88%,transparent 100%);
   mask-image:linear-gradient(270deg,#000 0 88%,transparent 100%)}
 .curtain-seam{position:absolute;top:0;bottom:0;left:50%;width:2px;z-index:13;pointer-events:none;
-  transform:translateX(-50%);opacity:calc(var(--cur-op) * .9);
+  transform:translateX(-50%);opacity:.9;
   background-image:linear-gradient(180deg,var(--copper) 0 55%,transparent 55% 100%);
   background-size:2px 14px;
   box-shadow:0 0 18px 2px rgba(228,118,46,.5)}
 body.is-open .curtain-seam{opacity:0;transition:opacity .8s .5s}
 
-/* --- градиентная шторка --- */
-.shade{position:absolute;inset:0;z-index:var(--shade-z);pointer-events:none;
+/* Градиент статичен, меняется только opacity: пересчёт альф в самом
+   градиенте перерисовывал бы полноэкранный слой каждый кадр. */
+.shade{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;
   background:linear-gradient(180deg,
-    rgba(var(--shade-tint),var(--shade-a1)) 0%,
-    rgba(var(--shade-tint),var(--shade-a2)) 48%,
-    rgba(var(--shade-tint),var(--shade-a3)) 100%)}
+    rgba(var(--shade-tint),.5) 0%,
+    rgba(var(--shade-tint),.42) 48%,
+    rgba(var(--shade-tint),.56) 100%)}
 
 /* --- вводный текст --- */
 .intro-copy{position:absolute;left:50%;bottom:clamp(38px,5.5vh,72px);z-index:9;
   width:min(620px,calc(100vw - 40px));text-align:center;
-  transform:translate3d(-50%,var(--intro-y),0);opacity:var(--intro-op);will-change:transform,opacity}
+  transform:translate3d(-50%,0,0);will-change:transform,opacity}
 .intro-copy p{font-size:clamp(1rem,1.2vw,1.18rem);font-weight:500;line-height:1.42;
   color:rgba(243,241,237,.94);text-shadow:0 2px 22px rgba(0,0,0,.7)}
 .intro-copy em{font-style:normal;color:var(--copper)}
 .hero-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:24px}
 .hero-tags span{display:inline-flex;align-items:center;min-height:40px;padding:0 20px;
   border:1px solid rgba(243,241,237,.22);border-radius:99px;
-  background:rgba(10,12,16,.42);backdrop-filter:blur(10px);
+  background:rgba(10,12,16,.72);
   font-size:.86rem;font-weight:600;letter-spacing:.01em;color:rgba(243,241,237,.9)}
 
 /* --- сюжетные панели --- */
@@ -190,8 +181,9 @@ body.is-open .curtain-seam{opacity:0;transition:opacity .8s .5s}
   text-shadow:0 18px 48px rgba(0,0,0,.7)}
 .story-panel > p{width:min(560px,100%);margin:24px auto 0;font-size:clamp(.98rem,1.15vw,1.12rem);
   font-weight:500;line-height:1.5;color:rgba(243,241,237,.82);text-shadow:0 2px 22px rgba(0,0,0,.7)}
-.story-panel-a{top:58%;opacity:var(--pa-op);transform:translate3d(-50%,var(--pa-y),0)}
-.story-panel-b{top:32%;opacity:var(--pb-op);transform:translate3d(-50%,var(--pb-y),0)}
+.story-panel-a{top:58%}
+.story-panel-b{top:32%}
+.story-panel-a,.story-panel-b{opacity:0;transform:translate3d(-50%,calc(-50% + 58px),0)}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,80px);
   width:min(520px,100%);margin:clamp(30px,5vh,62px) auto 0}
 .facts dt{font-family:Unbounded,sans-serif;font-size:clamp(1.9rem,3.6vw,3.4rem);font-weight:700;
@@ -200,17 +192,16 @@ body.is-open .curtain-seam{opacity:0;transition:opacity .8s .5s}
 
 /* --- слайдер угроз --- */
 .threat-slider{position:absolute;left:0;right:0;top:var(--th-top);z-index:2;
-  visibility:var(--th-vis);pointer-events:auto;will-change:transform;
-  transform:translate3d(var(--th-x),var(--th-y),0)}
+  visibility:hidden;pointer-events:auto;will-change:transform;
+  transform:translate3d(420vw,0,0)}
 .threat-track{display:flex;align-items:stretch;gap:clamp(14px,1.1vw,22px);
   padding-left:clamp(20px,3vw,44px);
-  transform:translate3d(var(--th-shift),0,0);
   transition:transform 640ms cubic-bezier(.22,1,.36,1);will-change:transform}
 .threat-track.is-jumping{transition:none}
 .threat-card{position:relative;flex:0 0 clamp(300px,23vw,392px);height:224px;padding:22px;
   overflow:hidden;border:1px solid rgba(243,241,237,.14);border-radius:22px;
-  background:linear-gradient(155deg,rgba(24,27,33,.96),rgba(11,13,17,.96));
-  backdrop-filter:blur(12px);box-shadow:0 24px 60px rgba(0,0,0,.5);
+  background:linear-gradient(155deg,#181B21,#0B0D11);
+  box-shadow:0 24px 60px rgba(0,0,0,.5);
   text-align:left;user-select:none;transition:border-color .4s,transform .5s cubic-bezier(.2,1,.3,1)}
 .threat-card::after{content:"";position:absolute;inset:auto 0 0 0;height:2px;
   background:linear-gradient(90deg,var(--copper),transparent);
@@ -229,11 +220,11 @@ body.is-open .curtain-seam{opacity:0;transition:opacity .8s .5s}
   font-size:.9rem;font-weight:400;line-height:1.4;color:rgba(243,241,237,.66)}
 .threat-controls{position:absolute;left:clamp(20px,3vw,44px);z-index:16;
   top:calc(var(--th-top) + 244px);display:flex;gap:12px;
-  opacity:var(--th-ctrl-op);pointer-events:none;transform:translate3d(0,var(--th-y),0)}
+  opacity:0;pointer-events:none}
 .threat-controls.is-ready{pointer-events:auto}
 .threat-nav{width:52px;height:52px;display:inline-flex;align-items:center;justify-content:center;
   border:1px solid rgba(243,241,237,.2);border-radius:50%;font-size:17px;
-  background:rgba(14,16,20,.7);backdrop-filter:blur(10px);color:var(--paper);
+  background:rgba(14,16,20,.92);color:var(--paper);
   transition:background .3s,border-color .3s,transform .3s}
 .threat-nav:hover{background:var(--copper);border-color:var(--copper);color:#0b0c0e;transform:scale(1.08)}
 
@@ -320,8 +311,8 @@ body.is-open .curtain-seam{opacity:0;transition:opacity .8s .5s}
 /* ===================== КРОЙ ===================== */
 .craft{overflow:hidden}
 .craft-bg{position:absolute;right:-8%;top:50%;width:min(74vw,1150px);height:auto;
-  transform:translate3d(calc(var(--mx) * -26px),calc(-50% + var(--my) * -16px),0);
-  opacity:.34;mix-blend-mode:screen;pointer-events:none;filter:saturate(1.3)}
+  transform:translate3d(0,-50%,0);will-change:transform;
+  opacity:.34;pointer-events:none}
 .craft .wrap{position:relative;z-index:1}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
   gap:clamp(22px,3vw,44px);margin-top:clamp(46px,7vh,84px)}
@@ -417,8 +408,7 @@ body.is-open .curtain-seam{opacity:0;transition:opacity .8s .5s}
 /* ===================== ЗАЯВКА ===================== */
 .order{overflow:hidden;background:linear-gradient(180deg,var(--ink),#0C0E12)}
 .order-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-  opacity:.3;pointer-events:none;
-  transform:scale(1.06) translate3d(calc(var(--mx) * -14px),calc(var(--my) * -10px),0);
+  opacity:.3;pointer-events:none;transform:scale(1.06);will-change:transform;
   -webkit-mask-image:linear-gradient(180deg,transparent,#000 42%,#000 70%,transparent);
   mask-image:linear-gradient(180deg,transparent,#000 42%,#000 70%,transparent)}
 .order-wrap{position:relative;z-index:1;
@@ -529,8 +519,8 @@ body.is-open .curtain-seam{opacity:0;transition:opacity .8s .5s}
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .scene-img,.curtain,.hero-title,.intro-copy,.story-panel,.threat-track,.threat-slider,
-  .reveal,.layer-plate,.li-panel{transition:none !important;animation:none !important}
+  .scene-img,.curtain,.car-holder,.hero-title,.intro-copy,.story-panel,.threat-track,
+  .threat-slider,.reveal,.layer-plate,.li-panel{transition:none !important;animation:none !important}
   .marquee-track{animation:none}
   .reveal{opacity:1;transform:none}
   .ht-char{transform:none;opacity:1;animation:none !important}

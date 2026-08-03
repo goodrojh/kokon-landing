@@ -12,9 +12,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;500;700;900&family=Manrope:wght@300;400;500;600;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css" />
 <noscript><style>
-  .curtain-left{--cur-left-x:30vw}.curtain-right{--cur-right-x:30vw}.curtain-seam{opacity:0}
+  .curtain-left{transform:translate3d(-30vw,0,0)}
+  .curtain-right{transform:translate3d(30vw,0,0)}
+  .curtain-seam{opacity:0}
   .ht-char{transform:none;opacity:1}.reveal{opacity:1;transform:none}
-  .threat-slider{--th-vis:visible;--th-x:0vw}.threat-controls{display:none}
+  .threat-slider{visibility:visible;transform:none}.threat-controls{display:none}
 </style></noscript>
 </head>
 <body>
@@ -35,6 +37,7 @@
     <div class="world">
 
       <img class="scene-img bg-img" src="assets/img/bg.webp" alt="" />
+      <img class="scene-img bg-img bg-blur" src="assets/img/bg-blur.webp" alt="" />
       <div class="scan-wrap"><img class="scene-img scan-img" src="assets/img/scan.webp" alt="" /></div>
 
       <header class="site-header" aria-label="Основная навигация">
@@ -97,7 +100,10 @@
         <span class="ht-char">К</span><span class="ht-char">О</span><span class="ht-char">К</span><span class="ht-char">О</span><span class="ht-char">Н</span>
       </h1>
 
-      <img class="scene-img car-img" src="assets/img/car.webp" alt="Автомобиль в модельном чехле-тенте КОКОН" />
+      <div class="car-holder">
+        <span class="car-glow" aria-hidden="true"></span>
+        <img class="car-img" src="assets/img/car.webp" alt="Автомобиль в модельном чехле-тенте КОКОН" />
+      </div>
       <img class="scene-img frame2-img" src="assets/img/drops.webp" alt="" />
 
       <div class="curtain curtain-left" aria-hidden="true"></div>
