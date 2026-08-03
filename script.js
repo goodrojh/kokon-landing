@@ -1,6 +1,14 @@
 /* =========================================================
    КОКОН — интерактив
    ========================================================= */
+/* Страховка: если что-то ниже упадёт — «шторы» всё равно раскроются */
+setTimeout(() => {
+  if (document.body.classList.contains("is-open")) return;
+  document.body.classList.add("is-open");
+  document.documentElement.style.setProperty("--cur-left-x", "30vw");
+  document.documentElement.style.setProperty("--cur-right-x", "30vw");
+}, 2500);
+
 (() => {
 "use strict";
 
