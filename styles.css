@@ -9,7 +9,7 @@
   --blur-px:0px; --bg-bright:1;
   --shade-a1:0; --shade-a2:0; --shade-a3:0; --shade-z:0;
   --title-y:0px; --title-scale:1; --title-op:1;
-  --car-x:-50%; --car-y:0px; --car-bottom:17vh; --car-w:62vw; --car-scale:1;
+  --car-x:-50%; --car-y:0px; --car-bottom:20vh; --car-grow:1; --car-scale:1;
   --cur-left-x:0vw; --cur-right-x:0vw; --cur-y:0px; --cur-scale:1; --cur-op:1;
   --f2-op:0; --f2-x:-50%; --f2-y:-50%; --f2-scale:1.06;
   --scan-op:0; --scan-scale:1.1; --scan-y:0px;
@@ -129,7 +129,7 @@ body.is-open .ht-char{animation:htIn .95s cubic-bezier(.16,1,.3,1) forwards}
 
 /* --- герой-автомобиль --- */
 .car-img{left:50%;bottom:var(--car-bottom);z-index:4;
-  width:min(var(--car-w),1900px);height:auto;
+  width:auto;max-width:none;height:calc(var(--car-grow) * min(44vh,62vw));
   transform:translate3d(var(--car-x),var(--car-y),0) scale(var(--car-scale));
   transform-origin:50% 55%;
   filter:drop-shadow(0 60px 80px rgba(0,0,0,.75))}
@@ -505,7 +505,6 @@ body.is-open .curtain-seam{opacity:0;transition:opacity .8s .5s}
   .order-wrap{grid-template-columns:1fr}
   .story-panel-a{top:56%}
   .story-panel-b{top:30%}
-  .car-img{--car-w:104vw}
 }
 @media (max-width:760px){
   .wrap{width:calc(100vw - 32px)}

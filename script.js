@@ -226,8 +226,8 @@ const easeOut = t => 1 - Math.pow(1 - t, 3);
     /* автомобиль */
     set("--car-x", `calc(-50% + ${mX * 20}px)`);
     set("--car-y", `${mY * 9 + progress * -70 - f2.exit * 800}px`);
-    set("--car-bottom", `${17 - f2.enter * 22}vh`);
-    set("--car-w", `${62 + f2.enter * 46}vw`);
+    set("--car-bottom", `${20 - f2.enter * 28}vh`);
+    set("--car-grow", (1 + f2.enter * 1.55).toFixed(4));
     set("--car-scale", (1 + progress * .2 + f2.exit * .5).toFixed(4));
 
     /* шторы из тентовой ткани */
